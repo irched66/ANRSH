@@ -1,0 +1,21 @@
+name: security-phase-1-contract
+
+on:
+  push:
+    branches: [security-phase-1]
+  pull_request:
+    branches: [security-phase-1]
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --check ANRSH-worker-counter.js
+      - run: node tests/security-phase-1-contract.mjs
