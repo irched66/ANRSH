@@ -9,6 +9,7 @@ const required = [
   ["salt", /password_salt/],
   ["admin OTP challenge", /admin_otps/],
   ["OTP attempt limit", /attempts<5/],
+  ["OTP issuance cooldown", /admin_otp_rate_limited/],
   ["session revocation", /revoked_at/],
   ["logout route", /\/api\/auth\/logout/],
   ["national-only invitation", /actor\.role!==["']national["']/],
