@@ -828,6 +828,9 @@ async function authLogin(request, env) {
     .bind(row.id,Date.now()).run();
   if (!reset.meta || reset.meta.changes !== 1) return json({ error: "account_temporarily_locked" }, 423);
   if (!env.RESEND_API_KEY || !env.RESEND_FROM) return json({ error: "admin_otp_delivery_not_configured" }, 503);
+  const recentOtp = await env.DB.prepare("SELECT id FROM admin_otps WHERE admin_id=? AND purpose='login' AND created_at>? LIMIT 1")
+    .bind(row.id, Date.now() - 60 * 1000).first();
+  if (recentOtp) return json({ error: "admin_otp_rate_limited" }, 429);
   await env.DB.prepare("UPDATE admin_otps SET used_at=? WHERE admin_id=? AND purpose='login' AND used_at IS NULL").bind(Date.now(),row.id).run();
   const code = randomDigits(6), id = crypto.randomUUID(), expires = Date.now() + ADMIN_OTP_TTL_MS;
   const codeHash = await sha256(row.id + ":login:" + code);
