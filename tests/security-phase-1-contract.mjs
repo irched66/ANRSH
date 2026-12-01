@@ -33,4 +33,6 @@ assert.doesNotMatch(worker, /public_file_url|r2\.dev|https?:\/\/[^\s"]*\/files\/
 assert.match(worker, /return json\(\{error:["']unauthorized["']\},401\)/, "unauthorized guard exists");
 assert.match(worker, /return json\(\{error:["']forbidden["']\},403\)/, "forbidden guard exists");
 
-console.log("security-phase-1 contract checks: PASS");
+assert.match(worker, /function strongAdminPassword\(password\)/, "strong password helper");
+assert.match(worker, /\[A-Z\].*\[a-z\].*\\d.*\[\^A-Za-z0-9\]/s, "password complexity checks");
+\nconsole.log("security-phase-1 contract checks: PASS");
