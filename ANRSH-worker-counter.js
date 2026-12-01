@@ -758,6 +758,12 @@ async function passwordDigest(password, saltHex) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ADMIN_PASSWORD_ITERATIONS }, material, 256);
   return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
+function strongAdminPassword(password) {
+  const value = String(password || "");
+  return value.length >= 14 && value.length <= 128 &&
+    /[A-Z]/.test(value) && /[a-z]/.test(value) &&
+    /\d/.test(value) && /[^A-Za-z0-9]/.test(value);
+}
 function bearer(request) {
   const h = request.headers.get("authorization") || "";
   return h.startsWith("Bearer ") ? h.slice(7).trim() : "";
@@ -789,7 +795,7 @@ async function authBootstrap(request, env) {
   if (accounts.length !== 2) return json({ error: "exactly_two_national_accounts_required" }, 400);
   const normalized = accounts.map(x => ({ email: cleanText(x.email, 160).toLowerCase(), password: String(x.password || "") }));
   if (new Set(normalized.map(x => x.email)).size !== 2 ||
-      normalized.some(x => !NATIONAL_EMAILS.has(x.email) || x.password.length < 14 || x.password.length > 128)) {
+      normalized.some(x => !NATIONAL_EMAILS.has(x.email) || !strongAdminPassword(x.password))) {
     return json({ error: "invalid_bootstrap_accounts" }, 400);
   }
   const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_users").first();
