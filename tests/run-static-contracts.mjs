@@ -1,0 +1,24 @@
+import { spawnSync } from "node:child_process";
+import assert from "node:assert/strict";
+
+const files = [
+  "tests/verify-security-phase-1.mjs",
+  "tests/national-bootstrap-contract.mjs",
+  "tests/role-bureau-isolation-contract.mjs",
+  "tests/documents-payment-card-report-contract.mjs"
+];
+
+for (const file of files) {
+  const result = spawnSync(process.execPath, [file], {
+    encoding: "utf8",
+    stdio: "pipe"
+  });
+  assert.equal(
+    result.status,
+    0,
+    `static contract failed: ${file}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`
+  );
+  process.stdout.write(result.stdout);
+}
+
+console.log(`PASS static contract suite (${files.length} files)`);
