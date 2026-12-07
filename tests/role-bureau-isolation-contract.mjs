@@ -10,7 +10,7 @@ const required = [
   "WHERE bureau=?",
   "WHERE bureau = ?",
   "role='regional'",
-  "role="national"",
+  'role="national"',
   "/api/admin/requests",
   "/api/admin/payments/",
   "/api/admin/requests/"
