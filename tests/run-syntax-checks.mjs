@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+
+const files = [
+  "ANRSH-worker-counter.js",
+  "tests/verify-security-phase-1.mjs",
+  "tests/national-bootstrap-contract.mjs",
+  "tests/role-bureau-isolation-contract.mjs",
+  "tests/documents-payment-card-report-contract.mjs",
+  "tests/run-static-contracts.mjs"
+];
+
+for (const file of files) {
+  const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+  assert.equal(result.status, 0, `syntax check failed: ${file}\n${result.stderr}`);
+  process.stdout.write(`PASS syntax ${file}\n`);
+}
+
+console.log(`PASS syntax suite (${files.length} files)`);
