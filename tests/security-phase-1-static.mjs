@@ -10,12 +10,12 @@ const required = [
   ["OTP attempt limit", "attempts<5"],
   ["regional bureau scoping", 'actor.role !== "national" && row.bureau !== actor.bureau'],
   ["payment review scoping", 'actor.role !== "national" && payment.bureau !== actor.bureau'],
-  ["wilaya duplicate protection", "UNIQUE(bureau,wilaya_code)"],
+  ["wilaya duplicate protection", "WHERE NOT EXISTS (SELECT 1 FROM office_wilayas WHERE wilaya_code=?)"],
   ["card token revocation", "revoked_at"],
   ["card active membership check", "c.active=1"],
   ["document encryption", "FILE_ENCRYPTION_KEY"],
   ["quarterly reports", "quarterly_reports"],
-  ["20/80 allocation", "Math.floor(grossAmount*0.2)"],
+  ["20/80 allocation", "Math.floor(grossAmount * 0.20)"],
 ];
 
 for (const [label, needle] of required) {
