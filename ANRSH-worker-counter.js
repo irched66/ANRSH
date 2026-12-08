@@ -220,6 +220,7 @@ function algerianE164(value) {
   return null;
 }
 async function sendTextbeeSMS(env, recipient, message) {
+  if (env.ANRSH_OUTBOUND_NOTIFICATIONS !== "true") return { sent: false, reason: "outbound_notifications_disabled" };
   if(!env.TEXTBEE_API_KEY || !recipient) return {sent:false,reason:"sms_not_configured"};
   try {
     const response=await fetch("https://api.textbee.dev/api/v1/gateway/send-sms",{
@@ -240,6 +241,7 @@ async function sendTextbeeSMS(env, recipient, message) {
 }
 
 async function sendEmail(env, to, subject, text) {
+  if (env.ANRSH_OUTBOUND_NOTIFICATIONS !== "true") return { sent: false, reason: "outbound_notifications_disabled" };
   if (!env.RESEND_API_KEY || !env.RESEND_FROM || !to) return { sent: false, reason: "email_not_configured" };
   try {
     const response = await fetch("https://api.resend.com/emails", {
