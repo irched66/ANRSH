@@ -5,7 +5,8 @@ const files = [
   "tests/verify-security-phase-1.mjs",
   "tests/national-bootstrap-contract.mjs",
   "tests/role-bureau-isolation-contract.mjs",
-  "tests/documents-payment-card-report-contract.mjs"
+  "tests/documents-payment-card-report-contract.mjs",
+  "tests/invitation-approval-contract.mjs"
 ];
 
 for (const file of files) {
