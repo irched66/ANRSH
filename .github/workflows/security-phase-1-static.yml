@@ -16,3 +16,4 @@ jobs:
           node-version: 20
       - run: node --check ANRSH-worker-counter.js
       - run: node tests/security-phase-1-static.mjs
+      - run: node tests/auth-hardening-regression.mjs
