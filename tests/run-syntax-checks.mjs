@@ -9,6 +9,8 @@ const files = [
   "tests/documents-payment-card-report-contract.mjs",
   "tests/invitation-approval-contract.mjs",
   "tests/outbound-notifications-safety-contract.mjs",
+  "tests/no-public-document-links-contract.mjs",
+  "tests/auth-hardening-regression.mjs",
   "tests/run-static-contracts.mjs"
 ];
 
