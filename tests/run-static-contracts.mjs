@@ -5,6 +5,7 @@ const files = [
   "tests/verify-security-phase-1.mjs",
   "tests/national-bootstrap-contract.mjs",
   "tests/role-bureau-isolation-contract.mjs",
+  "tests/duplicate-wilaya-isolation-contract.mjs",
   "tests/documents-payment-card-report-contract.mjs",
   "tests/invitation-approval-contract.mjs",
   "tests/outbound-notifications-safety-contract.mjs",
