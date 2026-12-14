@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const files = [
   "tests/verify-security-phase-1.mjs",
   "tests/national-bootstrap-contract.mjs",
+  "tests/national-account-identity-contract.mjs",
   "tests/role-bureau-isolation-contract.mjs",
   "tests/duplicate-wilaya-isolation-contract.mjs",
   "tests/documents-payment-card-report-contract.mjs",
