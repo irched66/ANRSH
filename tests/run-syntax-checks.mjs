@@ -9,6 +9,7 @@ const files = [
   "tests/documents-payment-card-report-contract.mjs",
   "tests/invitation-approval-contract.mjs",
   "tests/invitation-token-safety-contract.mjs",
+  "tests/wilaya-assignment-guard-contract.mjs",
   "tests/outbound-notifications-safety-contract.mjs",
   "tests/no-public-document-links-contract.mjs",
   "tests/auth-hardening-regression.mjs",
