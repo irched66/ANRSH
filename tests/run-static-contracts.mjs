@@ -7,6 +7,7 @@ const files = [
   "tests/national-account-identity-contract.mjs",
   "tests/role-bureau-isolation-contract.mjs",
   "tests/duplicate-wilaya-isolation-contract.mjs",
+  "tests/wilaya-assignment-guard-contract.mjs",
   "tests/documents-payment-card-report-contract.mjs",
   "tests/invitation-approval-contract.mjs",
   "tests/invitation-token-safety-contract.mjs",
