@@ -24,7 +24,7 @@ assert.match(worker, /ADMIN_OTP_TTL_MS = 10 \* 60 \* 1000/, "admin OTP lifetime 
 assert.match(worker, /ADMIN_SESSION_TTL_MS = 8 \* 60 \* 60 \* 1000/, "admin session lifetime must remain bounded");
 assert.match(worker, /row\.id, Date\.now\(\) - 60 \* 1000/, "login OTP resend rate limit missing");
 assert.match(worker, /failed_attempts,0\)\+1>=8/, "repeated password failure lockout missing");
-assert.match(worker, /status:'pending_national_approval'/, "regional invitation must await national approval");
+assert.match(worker, /status:"pending_national_approval"/, "regional invitation must await national approval");
 assert.match(worker, /UPDATE admin_sessions SET revoked_at=/, "logout must revoke the current session");
 assert.match(worker, /expires_at > \?/, "session expiry must be enforced by the database query");
 
