@@ -18,4 +18,15 @@ assert.match(worker, /authorization|x-admin-session|admin_session/i,
 assert.match(worker, /decryptFileData\(/,
   "document download must decrypt stored content before delivery");
 
+const handlerStart = worker.indexOf("async function handleAdminFile");
+const handlerEnd = worker.indexOf("\nasync function handleAdminApprove", handlerStart);
+assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, "document handler boundaries missing");
+const handler = worker.slice(handlerStart, handlerEnd);
+assert.match(handler, /document_access_audit_unavailable/,
+  "document must not be returned when access audit fails");
+assert.match(handler, /content-disposition.*attachment/i,
+  "private documents must download as attachments, not render inline");
+assert.match(handler, /private, no-store/,
+  "private document responses must not be cached");
+
 console.log("PASS private-document delivery contract");
