@@ -592,15 +592,21 @@ async function handleAdminFile(id, type, request, env) {
   let bytes;
   try { bytes=await decryptFileData(file.data,env); }
   catch(e) { return json({error:"document_decryption_failed"},503); }
-  await env.DB.prepare("INSERT INTO audit (at,actor,action,target) VALUES (?,?,?,?)")
-    .bind(Date.now(),actor.email,"private_document_access",id+":"+type).run();
+  try {
+    await env.DB.prepare("INSERT INTO audit (at,actor,action,target) VALUES (?,?,?,?)")
+      .bind(Date.now(),actor.email,"private_document_access",id+":"+type).run();
+  } catch (e) {
+    // Fail closed: do not disclose a private document if its access cannot be audited.
+    console.error("private document audit unavailable");
+    return json({ error: "document_access_audit_unavailable" }, 503);
+  }
   return new Response(bytes, {
     status: 200,
     headers: {
       ...JSON_HEADERS,
       "content-type": file.type || "application/octet-stream",
       "content-length": String(bytes.byteLength),
-      "content-disposition": `inline; filename="${fileName(file.name)}"`,
+      "content-disposition": `attachment; filename="${fileName(file.name)}"`,
       "cache-control": "private, no-store",
       "x-content-type-options": "nosniff"
     }
