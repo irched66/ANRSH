@@ -13,6 +13,7 @@ const files = [
   "tests/invitation-token-safety-contract.mjs",
   "tests/outbound-notifications-safety-contract.mjs",
   "tests/no-public-document-links-contract.mjs",
+  "tests/document-audit-fail-closed-contract.mjs",
   "tests/auth-hardening-regression.mjs"
 ];
 
