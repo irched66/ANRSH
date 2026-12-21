@@ -17,9 +17,10 @@ assert.match(worker, /UPDATE admin_otps SET used_at=/, "OTP single-use invalidat
 
 assert.match(worker, /const NATIONAL_EMAILS = new Set\(\["irched2521@gmail\.com", "anrsh1994@gmail\.com"\]\)/, "national mailbox allow-list changed");
 assert.match(worker, /value\.length >= 14 && value\.length <= 128/, "minimum password length/maximum input bound missing");
-assert.match(worker, /\/[A-Z]\//, "uppercase password requirement missing");
-assert.match(worker, /\/[a-z]\//, "lowercase password requirement missing");
-assert.match(worker, /\/\\d\//, "numeric password requirement missing");
+assert.match(worker, /\/\[A-Z\]\/\.test\(value\)/, "uppercase password requirement missing");
+assert.match(worker, /\/\[a-z\]\/\.test\(value\)/, "lowercase password requirement missing");
+assert.match(worker, /\/\\d\/\.test\(value\)/, "numeric password requirement missing");
+assert.match(worker, /\/\[\^A-Za-z0-9\]\/\.test\(value\)/, "special-character password requirement missing");
 assert.match(worker, /ADMIN_OTP_TTL_MS = 10 \* 60 \* 1000/, "admin OTP lifetime must remain short");
 assert.match(worker, /ADMIN_SESSION_TTL_MS = 8 \* 60 \* 60 \* 1000/, "admin session lifetime must remain bounded");
 assert.match(worker, /row\.id, Date\.now\(\) - 60 \* 1000/, "login OTP resend rate limit missing");
