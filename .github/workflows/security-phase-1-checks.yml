@@ -17,5 +17,7 @@ jobs:
           python-version: "3.x"
       - name: Check Worker and inline JavaScript syntax
         run: node tests/check-javascript.mjs
+      - name: Run security contract suite
+        run: node tests/run-static-contracts.mjs
       - name: Check additive D1 proposal migration
         run: python tests/check-migration.py

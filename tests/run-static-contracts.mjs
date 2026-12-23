@@ -15,6 +15,7 @@ const files = [
   "tests/no-public-document-links-contract.mjs",
   "tests/document-audit-fail-closed-contract.mjs",
   "tests/document-upload-hardening-contract.mjs",
+  "tests/document-download-authorization-contract.mjs",
   "tests/auth-hardening-regression.mjs"
 ];
 
