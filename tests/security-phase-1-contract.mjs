@@ -40,15 +40,15 @@ assert.match(worker, /function strongAdminPassword\(password\)/,
 
 
 const paymentHandlerStart = worker.indexOf("async function handleAdminPaymentReview(");
-const paymentHandlerEnd = worker.indexOf("\\nasync function handleAdminDelete", paymentHandlerStart);
+const paymentHandlerEnd = worker.indexOf("\nasync function handleAdminDelete", paymentHandlerStart);
 assert.ok(paymentHandlerStart >= 0 && paymentHandlerEnd > paymentHandlerStart,
   "payment review handler boundaries must exist");
 const paymentHandler = worker.slice(paymentHandlerStart, paymentHandlerEnd);
-assert.match(paymentHandler, /Number\\(payment\\.amount_dzd\\)/,
+assert.match(paymentHandler, /Number\(payment\.amount_dzd\)/,
   "payment amount must be normalized before allocation");
-assert.match(paymentHandler, /Number\\.isSafeInteger\\(grossAmount\\)[\\s\\S]*?grossAmount < 1[\\s\\S]*?grossAmount > MAX_MEMBERSHIP_FEE_DZD/,
+assert.match(paymentHandler, /Number\.isSafeInteger\(grossAmount\)[\s\S]*?grossAmount < 1[\s\S]*?grossAmount > MAX_MEMBERSHIP_FEE_DZD/,
   "verified payment must reject invalid or out-of-range amounts");
-assert.match(paymentHandler, /const nationalShare = Math\\.floor\\(grossAmount \\* 0\\.20\\);/,
+assert.match(paymentHandler, /const nationalShare = Math\.floor\(grossAmount \* 0\.20\);/,
   "national allocation must be exactly 20 percent rounded down to whole DZD");
 assert.match(paymentHandler, /const regionalShare = grossAmount - nationalShare;/,
   "regional allocation must receive the exact remainder");
@@ -58,7 +58,7 @@ assert.match(paymentHandler, /grossAmount,nationalShare,regionalShare/,
 for (const gross of [500, 1, 2, 3, 99, 100, 501, 999, 1000000]) {
   const national = Math.floor(gross * 0.20);
   const regional = gross - national;
-  assert.equal(national + regional, gross, `allocation must conserve ${gross} DZD`);
+  assert.equal(national + regional, gross, \`allocation must conserve \${gross} DZD\`);
   assert.ok(Number.isInteger(national) && Number.isInteger(regional),
     "allocations must be whole DZD amounts");
 }
@@ -67,5 +67,6 @@ assert.deepEqual(
   [100, 400],
   "500 DZD membership fee must allocate 100 DZD national and 400 DZD regional"
 );
+
 
 console.log("security-phase-1 contract checks: PASS");
