@@ -35,7 +35,7 @@ assert.ok(
   "bureau scoping marker missing"
 );
 assert.ok(
-  worker.includes("INSERT OR IGNORE INTO office_wilayas"),
+  worker.includes("WHERE NOT EXISTS (SELECT 1 FROM office_wilayas WHERE wilaya_code=?)"),
   "duplicate wilaya prevention marker missing"
 );
 assert.ok(
