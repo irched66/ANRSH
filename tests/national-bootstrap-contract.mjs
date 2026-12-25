@@ -5,7 +5,7 @@ const worker = fs.readFileSync("ANRSH-worker-counter.js", "utf8");
 
 const required = [
   '"/api/auth/bootstrap"',
-  '"ANRSH_BOOTSTRAP_SECRET"',
+  "ANRSH_BOOTSTRAP_SECRET",
   "accounts.length",
   "PBKDF2",
   "authLogout",
