@@ -26,9 +26,8 @@ for (const marker of required) {
 }
 
 assert.ok(
-  worker.includes("if(!/^[a-f0-9]{64}$/i.test(String(env.FILE_ENCRYPTION_KEY||\"\\")))") ||
-  worker.includes("fileEncryptionKey(env)"),
-  "document encryption configuration guard missing"
+  worker.includes("function fileEncryptionKey(env)") && worker.includes("fileEncryptionKey(env)"),
+  "document encryption key helper and use marker missing"
 );
 
 assert.ok(
