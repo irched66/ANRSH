@@ -58,7 +58,7 @@ assert.match(paymentHandler, /\.bind\(crypto\.randomUUID\(\),grossAmount,nationa
 for (const gross of [500, 1, 2, 3, 99, 100, 501, 999, 1000000]) {
   const national = Math.floor(gross * 0.20);
   const regional = gross - national;
-  assert.equal(national + regional, gross, \`allocation must conserve \${gross} DZD\`);
+  assert.equal(national + regional, gross, `allocation must conserve ${gross} DZD`);
   assert.ok(Number.isInteger(national) && Number.isInteger(regional),
     "allocations must be whole DZD amounts");
 }
