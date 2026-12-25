@@ -13,7 +13,7 @@ const required = [
   'role === "national"',
   "/api/admin/requests",
   "paymentReviewMatch",
-  "/api/admin/requests/"
+  "approveMatch"
 ];
 
 for (const marker of required) {
