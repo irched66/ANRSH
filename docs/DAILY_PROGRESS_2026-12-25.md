@@ -19,10 +19,10 @@
 - فشل: Contract suite وStatic/schema suite.
 - فحص syntax ضمن static/schema suite نجح قبل توقف المجموعة عند عقد الاختبارات.
 
-عند مراجعة عقد الدفع تبيّن أن assertion كان يبحث عن نص غير موجود حرفياً (`grossAmount,nationalShare,regionalShare`) رغم أن Worker يمرر القيم بالترتيب داخل `.bind(crypto.randomUUID(),grossAmount,nationalShare,regionalShare,now,id)`. تم تصحيح الاختبار ليطابق ربط القيم الفعلي دون تغيير Worker أو قواعد العمل.
+عند مراجعة عقد الدفع تبيّن أن assertion كان يبحث عن نص غير موجود حرفياً (`grossAmount,nationalShare,regionalShare`) رغم أن Worker يمرر القيم بالترتيب داخل `.bind(crypto.randomUUID(),grossAmount,nationalShare,regionalShare,now,id)`. تم تصحيح الاختبار ليطابق ربط القيم الفعلي. أظهر التشغيل التالي وجود خطأ صياغة إضافياً في template literal داخل رسالة assertion؛ صُحح أيضاً دون تغيير Worker أو قواعد العمل.
 
 ## Commit
-- [تصحيح assertion ربط مخصصات الدفع](https://github.com/irched66/ANRSH/commit/317e97da6087a9ff00fb30cf591c087c67274cc1)
+- [تصحيح assertion ربط مخصصات الدفع](https://github.com/irched66/ANRSH/commit/317e97da6087a9ff00fb30cf591c087c67274cc1)\n- [إصلاح صياغة template literal في عقد الدفع](https://github.com/irched66/ANRSH/commit/248bdb05241652747968dafcec71565bc7e69e07)
 
 ## الاختبارات
 - PASS: فحص syntax في تشغيل سابق على الرأس `44ad9a7`.
@@ -40,6 +40,6 @@
 العمل البرمجي في مراحل المصادقة والعزل والوثائق والدفع والبطاقات والتقارير متقدم، لكن اكتمالها التشغيلي غير مثبت. العائق التالي هو نتيجة CI الجديدة ثم بيئة staging حقيقية مع secrets يضبطها صاحب الحساب من لوحة Cloudflare.
 
 ## الخطوة التالية
-1. مراجعة نتائج Actions على الرأس `317e97d` ومعالجة أي فشل فعلي متبقٍ.
+1. مراجعة نتائج Actions على الرأس `248bdb0` ومعالجة أي فشل فعلي متبقٍ.
 2. استكمال اختبارات العقود الناقصة، ثم إعداد تقرير اختبار موحد.
 3. إجراء تحقق staging فقط بعد تجهيز binding والأسرار من لوحة Cloudflare؛ لا نشر ولا تنفيذ migrations حية دون موافقة مستقلة.
