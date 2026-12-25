@@ -2,46 +2,51 @@
 
 المستودع: `irched66/ANRSH`
 الفرع المستهدف: `security-phase-1` فقط
-رأس الفرع عند إعداد هذا التقرير: `317e97da6087a9ff00fb30cf591c087c67274cc1`
+رأس الكود الذي اجتاز CI: `9084c00cd38b48b85330fd6b00a931129aebd688`
 
-## مراجعة الحالة قبل التعديل
-- أحدث commit سابق للمهمة: `44ad9a70dcaf2fb4331d9b5249531b99e7408c5e` بتاريخ 2026-12-24.
-- راجعت Worker واختبارات المصادقة والوثائق والدفع والبطاقات والتقارير وملفات workflows وملف migration المقترح.
-- الحسابان الوطنيان allow-list صريحان، وكلمات المرور تستخدم PBKDF2 مع salt مستقل، وOTP محدود المحاولات والمدة، والجلسات قابلة للإبطال.
-- اختبارات دعوات المكاتب والعزل ومنع ازدواج الولاية وحماية الوثائق موجودة بالفعل.
-- مسار الدفع يحسب 20% للمكتب الوطني و80% للجهوي، ويقيد التوزيع على نتيجة المراجعة؛ اختبار 500 دج المتوقع هو 100/400.
-- لا توجد في هذه الخطوة أي قراءة لبيانات أعضاء حية أو تعديل لقاعدة D1.
+## مراجعة ما قبل العمل
+- آخر commit قبل هذه المهمة: `44ad9a70dcaf2fb4331d9b5249531b99e7408c5e` بتاريخ 2026-12-24.
+- تمت مراجعة Worker واختبارات المصادقة والهوية الوطنية والعزل والوثائق والدفع والبطاقات والتقارير وملفات CI وملف migration proposal.
+- الحسابان الوطنيان المحددان موجودان في allow-list، وتستخدم كلمات المرور PBKDF2 مع salt مستقل، وOTP قصير محدود المحاولات، والجلسات قابلة للإبطال.
+- آليات دعوات المكاتب واعتمادها، وربط الدور بالمكتب، ومنع إسناد الولاية مرتين، وحماية الوثائق، ومراجعة الدفع، وQR والتقارير موجودة في الكود الحالي.
+- الدفع المحقق يحسب 20% و80% من المبلغ الصحيح؛ 500 دج = 100 دج و400 دج.
 
 ## التقدم الملموس اليوم
-كان فحص GitHub Actions على الرأس السابق يُظهر:
-- نجاح: Boundary Checks.
-- نجاح: Security Phase 1 static checks.
-- فشل: Contract suite وStatic/schema suite.
-- فحص syntax ضمن static/schema suite نجح قبل توقف المجموعة عند عقد الاختبارات.
+لم أغيّر منطق Worker أو قاعدة البيانات. أصلحت اختبارات قديمة لم تعد تطابق الكود الفعلي، وكانت تمنع CI من إكمال الفحص رغم وجود آليات الحماية:
+- عقد توزيع الدفع: التحقق من ترتيب معاملات `.bind()` الفعلي، وإصلاح template literal كان يسبب فشل تشغيل الاختبار.
+- عقد منع ازدواج الولاية: مطابقة الاختبار لأسلوب `INSERT ... SELECT ... WHERE NOT EXISTS` الموجود في Worker.
+- عقد إعداد الحساب الوطني: فحص اسم متغير السر كما يستخدمه Worker دون اقتباس غير موجود.
+- عقد الهوية الوطنية: مطابقة الاختبار مع `NATIONAL_EMAILS.has(x.email)` بعد تطبيع الحسابات.
+- عقد عزل الدور/المكتب: فحص مقارنات الدور الصريحة ومطابقات المسارات الديناميكية بدلاً من نصوص URL حرفية غير موجودة.
+- عقد الوثائق: إصلاح assertion غير صالح نحوياً والتحقق من helper مفتاح التشفير واستخدامه.
 
-عند مراجعة عقد الدفع تبيّن أن assertion كان يبحث عن نص غير موجود حرفياً (`grossAmount,nationalShare,regionalShare`) رغم أن Worker يمرر القيم بالترتيب داخل `.bind(crypto.randomUUID(),grossAmount,nationalShare,regionalShare,now,id)`. تم تصحيح الاختبار ليطابق ربط القيم الفعلي. أظهر التشغيل التالي وجود خطأ صياغة إضافياً في template literal داخل رسالة assertion؛ صُحح أيضاً دون تغيير Worker أو قواعد العمل.
+## Commits
+- [إصلاح assertion ربط مخصصات الدفع](https://github.com/irched66/ANRSH/commit/317e97da6087a9ff00fb30cf591c087c67274cc1)
+- [إصلاح صياغة عقد الدفع](https://github.com/irched66/ANRSH/commit/248bdb05241652747968dafcec71565bc7e69e07)
+- [تحديث عقد منع ازدواج الولاية](https://github.com/irched66/ANRSH/commit/394c632cc72334586a548dbaf876636242d10888)
+- [تحديث عقد متغير سر التهيئة](https://github.com/irched66/ANRSH/commit/403256b5cfa0d7de02fb215fbeba747b44ad0668)
+- [تحديث عقد عزل الدور والمكتب](https://github.com/irched66/ANRSH/commit/d67aaa047592ee623f7461a51ff9b86d378c184a)
+- [مطابقة مسارات طلبات الإدارة الديناميكية](https://github.com/irched66/ANRSH/commit/a46c3df6fce02d69f12585f2db0b95a1bfc0655b)
+- [إصلاح عقد حماية الوثائق](https://github.com/irched66/ANRSH/commit/9084c00cd38b48b85330fd6b00a931129aebd688)
 
-## Commit
-- [تصحيح assertion ربط مخصصات الدفع](https://github.com/irched66/ANRSH/commit/317e97da6087a9ff00fb30cf591c087c67274cc1)
-- [إصلاح صياغة template literal في عقد الدفع](https://github.com/irched66/ANRSH/commit/248bdb05241652747968dafcec71565bc7e69e07)
-
-## الاختبارات
-- PASS: Worker + inline JavaScript syntax على الرأس `248bdb0`.
-- PASS: Contract workflow على الرأس `248bdb0` بعد إصلاح bind وtemplate literal.
-- PASS: Boundary Checks على الرأس `248bdb0`.
-- PASS: Security Phase 1 static checks على الرأس `248bdb0`.
-- FAIL: Static/schema suite على الرأس `248bdb0` كشف assertion قديمًا يبحث عن `INSERT OR IGNORE INTO office_wilayas` بينما الكود يستخدم `INSERT ... SELECT ... WHERE NOT EXISTS` لمنع ازدواج الولاية.
-- FIX COMMITTED: تم تحديث عقد الاختبار ليطابق آلية الحماية الفعلية في commit `394c632`؛ نتائج CI بعد هذا الإصلاح قيد الانتظار.
-- UNVERIFIED: تشغيل محلي مستقل في بيئة Node لهذه الجلسة.
-- UNVERIFIED: Cloudflare Worker/D1 الحي، الأسرار، OTP الفعلي، الإشعارات، والاختبار الشامل للواجهة.
+## الاختبارات على commit 9084c00
+- PASS: Worker + inline JavaScript syntax.
+- PASS: static contract suite.
+- PASS: migration proposal SQLite check، ضمن workflow الأساسي.
+- PASS: security-phase-1 contract workflow.
+- PASS: security-phase-1 static workflow.
+- PASS: boundary checks.
+- UNVERIFIED: تشغيل محلي مستقل خارج GitHub Actions.
+- UNVERIFIED: Cloudflare Worker/D1 الحي، الأسرار، OTP الفعلي، إرسال البريد/SMS، واختبار الواجهة من متصفح/هاتف.
 
 ## حدود السلامة
-لم يتغير `main`، ولم يحدث merge أو deploy، ولم تُنفذ migration، ولم تُعدل D1، ولم تُحذف بيانات، ولم تُرسل رسائل أو OTP حقيقية. ملفات migrations تبقى proposals فقط.
+كل commits أعلاه على `security-phase-1` فقط. لم يتغير `main`، ولم يحدث merge أو deploy، ولم تُنفذ migration، ولم تُقرأ أو تُعدّل بيانات D1 الحية، ولم تُحذف بيانات، ولم تُرسل رسائل أو OTP حقيقية. ملفات migrations ما زالت proposals غير منفذة.
 
 ## المرحلة والعائق
-العمل البرمجي في مراحل المصادقة والعزل والوثائق والدفع والبطاقات والتقارير متقدم، لكن اكتمالها التشغيلي غير مثبت. العائق التالي هو نتيجة CI الجديدة ثم بيئة staging حقيقية مع secrets يضبطها صاحب الحساب من لوحة Cloudflare.
+اجتازت الاختبارات الآلية المتاحة. هذا لا يعني أن التحقق التشغيلي مكتمل؛ يلزم staging حقيقي مضبوط من صاحب الحساب، خصوصاً الأسرار ومفاتيح التشفير والتوقيع والبريد، ثم اختبار تدفقات المستخدمين والوثائق والدفع والبطاقات والتقارير.
 
 ## الخطوة التالية
-1. مراجعة نتائج Actions على الرأس `394c632` ومعالجة أي فشل فعلي متبقٍ.
-2. استكمال اختبارات العقود الناقصة، ثم إعداد تقرير اختبار موحد.
-3. إجراء تحقق staging فقط بعد تجهيز binding والأسرار من لوحة Cloudflare؛ لا نشر ولا تنفيذ migrations حية دون موافقة مستقلة.
+1. مراجعة إعدادات staging من لوحة Cloudflare دون إرسال الأسرار في الدردشة.
+2. تجهيز D1 staging منفصلة ونسخة schema proposal بعد مراجعة توافقها مع المخطط الحالي.
+3. إجراء اختبارات staging باستخدام بيانات وهمية فقط، دون أي تغيير على الإنتاج.
+4. إبقاء الدمج والنشر متوقفين حتى موافقة صريحة منفصلة.
