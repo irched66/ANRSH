@@ -52,8 +52,8 @@ assert.match(paymentHandler, /const nationalShare = Math\.floor\(grossAmount \* 
   "national allocation must be exactly 20 percent rounded down to whole DZD");
 assert.match(paymentHandler, /const regionalShare = grossAmount - nationalShare;/,
   "regional allocation must receive the exact remainder");
-assert.match(paymentHandler, /grossAmount,nationalShare,regionalShare/,
-  "both allocation amounts must be persisted together");
+assert.match(paymentHandler, /\.bind\(crypto\.randomUUID\(\),grossAmount,nationalShare,regionalShare,now,id\)/,
+  "allocation insert must bind gross, national, regional, timestamp and payment id in column order");
 
 for (const gross of [500, 1, 2, 3, 99, 100, 501, 999, 1000000]) {
   const national = Math.floor(gross * 0.20);
