@@ -9,8 +9,8 @@ assert.ok(
 );
 
 assert.ok(
-  worker.includes("NATIONAL_EMAILS.has(email)") || worker.includes("NATIONAL_EMAILS.has(normalizedEmail)"),
-  "national account allow-list must be enforced during bootstrap/authentication"
+  worker.includes("NATIONAL_EMAILS.has(x.email)"),
+  "national account allow-list must be enforced for every normalized bootstrap account"
 );
 
 assert.ok(
