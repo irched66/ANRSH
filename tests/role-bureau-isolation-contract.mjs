@@ -12,7 +12,7 @@ const required = [
   "role='regional'",
   'role === "national"',
   "/api/admin/requests",
-  "/api/admin/payments/",
+  "paymentReviewMatch",
   "/api/admin/requests/"
 ];
 
