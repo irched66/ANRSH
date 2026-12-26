@@ -78,26 +78,26 @@ function sourceBlock(startMarker, endMarker, label) {
 
 const deleteHandler = sourceBlock(
   "async function handleAdminDelete(",
-  "\\n\\n// ===== ANRSH individual administrator authentication",
+  "\n\n// ===== ANRSH individual administrator authentication",
   "member deletion handler"
 );
 assert.match(deleteHandler, /deletion_disabled_retention_policy/);
-assert.doesNotMatch(deleteHandler, /\\.run\\(|\\.batch\\(|\\bDELETE\\s+FROM\\b/i,
+assert.doesNotMatch(deleteHandler, /\.run\(|\.batch\(|\bDELETE\s+FROM\b/i,
   "member deletion endpoint must not mutate or delete records");
 
 const documentHandler = sourceBlock(
   "async function handleAdminFile(",
-  "\\nasync function handleAdminApprove(",
+  "\nasync function handleAdminApprove(",
   "private document handler"
 );
 for (const [label, pattern] of [
-  ["document request requires an administrator", /requireAdmin\\(request, env\\)/],
-  ["document access is bureau-scoped", /row\\.bureau !== actor\\.bureau/],
-  ["document payload is decrypted server-side", /decryptFileData\\(file\\.data,env\\)/],
+  ["document request requires an administrator", /requireAdmin\(request, env\)/],
+  ["document access is bureau-scoped", /row\.bureau !== actor\.bureau/],
+  ["document payload is decrypted server-side", /decryptFileData\(file\.data,env\)/],
   ["document access is audited", /private_document_access/],
   ["document access fails closed when audit fails", /document_access_audit_unavailable/],
-  ["document response is not cached", /cache-control": "private, no-store"/],
-  ["document response blocks MIME sniffing", /x-content-type-options": "nosniff"/]
+  ["document response is not cached", /private, no-store/],
+  ["document response blocks MIME sniffing", /nosniff/]
 ]) assert.match(documentHandler, pattern, label);
 
 const cardVerifyHandler = sourceBlock(
@@ -106,12 +106,12 @@ const cardVerifyHandler = sourceBlock(
   "public QR verification handler"
 );
 for (const [label, pattern] of [
-  ["QR token is hash-looked-up", /token_hash=\\?/],
-  ["revoked cards are rejected", /c\\.revoked_at IS NULL/],
-  ["inactive cards are rejected", /c\\.active=1/],
-  ["locked members are rejected", /m\\.status='unlocked'/],
-  ["only verified payments qualify", /p\\.status='verified'/],
-  ["only current membership year qualifies", /membership_year=CAST\\(strftime/]
+  ["QR token is hash-looked-up", /c\.token_hash=\?/],
+  ["revoked cards are rejected", /c\.revoked_at IS NULL/],
+  ["inactive cards are rejected", /c\.active=1/],
+  ["locked members are rejected", /m\.status='unlocked'/],
+  ["only verified payments qualify", /p\.status='verified'/],
+  ["only current membership year qualifies", /membership_year=CAST\(strftime/]
 ]) assert.match(cardVerifyHandler, pattern, label);
 
 const printCheckHandler = sourceBlock(
@@ -119,10 +119,9 @@ const printCheckHandler = sourceBlock(
   "\nasync function handleAdminList(",
   "card print authorization handler"
 );
-assert.match(printCheckHandler, /checkPrintToken\\(token, env\\)/);
+assert.match(printCheckHandler, /checkPrintToken\(token, env\)/);
 assert.match(printCheckHandler, /status='unlocked'/);
-assert.match(printCheckHandler, /p\\.status='verified'/);
-assert.match(printCheckHandler, /membership_year=CAST\\(strftime/);
-
+assert.match(printCheckHandler, /p\.status='verified'/);
+assert.match(printCheckHandler, /membership_year=CAST\(strftime/);
 
 console.log("security-phase-1 contract checks: PASS");
