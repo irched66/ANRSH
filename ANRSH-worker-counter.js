@@ -561,13 +561,15 @@ async function handleAdminList(request, env) {
   const r = actor.role === "national"
     ? await env.DB.prepare(`
         SELECT m.id, m.ref, m.bureau, m.name, m.phone, m.profile, m.files, m.status, m.created_at,
-               p.id AS payment_id, p.status AS payment_status, p.amount_dzd AS payment_amount
+               p.id AS payment_id, p.status AS payment_status, p.amount_dzd AS payment_amount,
+                (SELECT COUNT(*) FROM member_card_tokens ct WHERE ct.member_id=m.id AND ct.active=1 AND ct.revoked_at IS NULL) AS active_card_count
         FROM members m LEFT JOIN member_payments p ON p.id=(SELECT p2.id FROM member_payments p2 WHERE p2.member_id=m.id AND p2.membership_year=CAST(strftime('%Y','now') AS INTEGER) ORDER BY p2.created_at DESC LIMIT 1)
         ORDER BY m.created_at DESC LIMIT 500
       `).all()
     : await env.DB.prepare(`
         SELECT m.id, m.ref, m.bureau, m.name, m.phone, m.profile, m.files, m.status, m.created_at,
-               p.id AS payment_id, p.status AS payment_status, p.amount_dzd AS payment_amount
+               p.id AS payment_id, p.status AS payment_status, p.amount_dzd AS payment_amount,
+                (SELECT COUNT(*) FROM member_card_tokens ct WHERE ct.member_id=m.id AND ct.active=1 AND ct.revoked_at IS NULL) AS active_card_count
         FROM members m LEFT JOIN member_payments p ON p.id=(SELECT p2.id FROM member_payments p2 WHERE p2.member_id=m.id AND p2.membership_year=CAST(strftime('%Y','now') AS INTEGER) ORDER BY p2.created_at DESC LIMIT 1)
         WHERE m.bureau = ? ORDER BY m.created_at DESC LIMIT 500
       `).bind(actor.bureau).all();
@@ -576,6 +578,7 @@ async function handleAdminList(request, env) {
     name: row.name, phone: row.phone, bureau: row.bureau,
     status: row.status, createdAt: row.created_at,
     paymentId: row.payment_id || null, paymentStatus: row.payment_status || "pending_review", paymentAmount: row.payment_amount || null,
+    cardActive: Number(row.active_card_count || 0) > 0,
     profile: parseJson(row.profile, {}),
     files: Object.keys(parseJson(row.files, {}))
   }));
@@ -754,6 +757,36 @@ async function handleAdminDelete(id, request, env) {
   if (!actor) return json({ error: "unauthorized" }, 401);
   // Permanent deletion is disabled pending an approved retention policy.
   return json({ error: "deletion_disabled_retention_policy" }, 403);
+}
+
+
+async function handleAdminCardRevoke(id, request, env) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503);
+  const actor = await requireAdmin(request, env);
+  if (!actor) return json({ error: "unauthorized" }, 401);
+  const member = await env.DB.prepare("SELECT id,bureau FROM members WHERE id=?").bind(id).first();
+  if (!member) return json({ error: "member_not_found" }, 404);
+  if (actor.role !== "national" && member.bureau !== actor.bureau) return json({ error: "forbidden" }, 403);
+  const now = Date.now();
+  let results;
+  try {
+    results = await env.DB.batch([
+      env.DB.prepare("UPDATE member_card_tokens SET active=0,revoked_at=? WHERE member_id=? AND active=1 AND revoked_at IS NULL")
+        .bind(now, id),
+      env.DB.prepare("INSERT INTO audit (at,actor,action,target) SELECT ?,?,?,? WHERE changes()>0")
+        .bind(now, actor.email, "membership_card_revoked", id)
+    ]);
+  } catch (e) {
+    console.error("membership card revocation failed");
+    return json({ error: "card_revocation_failed" }, 503);
+  }
+  if (!results?.[0]?.meta || results[0].meta.changes < 1) {
+    return json({ error: "no_active_card_to_revoke" }, 409);
+  }
+  if (!results?.[1]?.meta || results[1].meta.changes !== 1) {
+    return json({ error: "card_revocation_audit_failed" }, 503);
+  }
+  return json({ ok: true, revoked: true, revokedCount: results[0].meta.changes });
 }
 
 
@@ -1225,6 +1258,11 @@ async function route(request, env) {
   const approveMatch = path.match(/^\/api\/admin\/requests\/([^/]+)\/approve$/);
   if (request.method === "POST" && approveMatch) {
     return handleAdminApprove(decodeURIComponent(approveMatch[1]), request, env);
+  }
+
+  const cardRevokeMatch = path.match(/^\/api\/admin\/members\/([^/]+)\/card\/revoke$/);
+  if (request.method === "POST" && cardRevokeMatch) {
+    return handleAdminCardRevoke(decodeURIComponent(cardRevokeMatch[1]), request, env);
   }
 
   const deleteMatch = path.match(/^\/api\/admin\/members\/([^/]+)$/);
