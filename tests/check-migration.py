@@ -4,13 +4,24 @@ from pathlib import Path
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys = ON")
 db.executescript("""
-CREATE TABLE admin_users (id TEXT PRIMARY KEY);
 CREATE TABLE members (id TEXT PRIMARY KEY);
 CREATE TABLE office_wilayas (bureau TEXT NOT NULL, wilaya_code TEXT NOT NULL, wilaya_name TEXT, UNIQUE(bureau,wilaya_code));
 """)
 sql = Path("migrations/2026-11-21-security-phase-1-proposal.sql").read_text(encoding="utf-8")
 db.executescript(sql)
-db.execute("INSERT INTO admin_users(id) VALUES ('admin-test')")
+
+# Authentication schema must be self-contained in the proposal.
+required_tables = {"admin_users", "admin_credentials", "admin_sessions", "admin_otps", "admin_invitations", "audit"}
+actual_tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+assert required_tables <= actual_tables, f"Missing auth tables: {required_tables - actual_tables}"
+
+db.execute("INSERT INTO admin_users(id,email,role,bureau,active,created_at) VALUES ('admin-test','admin@example.invalid','national',NULL,1,1790000000000)")
+db.execute("INSERT INTO admin_credentials(admin_id,password_hash,password_salt,password_changed_at) VALUES ('admin-test','hash','salt',1790000000000)")
+db.execute("INSERT INTO admin_sessions(id,admin_id,token_hash,expires_at,created_at,last_seen_at) VALUES ('session-test','admin-test','token-hash',1790001000000,1790000000000,1790000000000)")
+db.execute("INSERT INTO admin_otps(id,admin_id,code_hash,purpose,expires_at,created_at) VALUES ('otp-test','admin-test','code-hash','login',1790001000000,1790000000000)")
+db.execute("INSERT INTO admin_invitations(id,email,role,bureau,token_hash,expires_at,created_by,created_at) VALUES ('invite-test','regional@example.invalid','regional','office-test','invite-hash',1790001000000,'admin-test',1790000000000)")
+db.execute("INSERT INTO audit(at,actor,action,target) VALUES (1790000000000,'admin@example.invalid','test','target-test')")
+
 db.execute("INSERT INTO members(id) VALUES ('member-test')")
 db.execute("""INSERT INTO member_payments
 (id,member_id,member_ref,bureau,membership_year,amount_dzd,currency,payment_method,receipt_ref,status,reviewed_by,reviewed_at,created_at)
@@ -27,13 +38,11 @@ VALUES ('report-test','bureau-test',2026,1,1790000000000,'2026-01-01','2026-03-3
 db.execute("""INSERT INTO notification_log
 (id,recipient,channel,event_type,status,created_at)
 VALUES ('notice-test','admin@example.invalid','email','quarterly_report','sent',1790000000000)""")
-# The same wilaya cannot be assigned to a second regional office.
 db.execute("INSERT INTO office_wilayas(bureau,wilaya_code,wilaya_name) VALUES ('office-a','16','Alger')")
 try:
     db.execute("INSERT INTO office_wilayas(bureau,wilaya_code,wilaya_name) VALUES ('office-b','16','Alger')")
     raise AssertionError("Global wilaya uniqueness constraint did not reject a duplicate")
 except sqlite3.IntegrityError:
     pass
-
 assert db.execute("PRAGMA foreign_key_check").fetchall() == []
-print("D1 proposal migration passed SQLite schema, FK, payment allocation, card, report and notification checks.")
+print("D1 proposal migration passed auth schema, FK, payment allocation, card, report, notification and wilaya uniqueness checks.")
