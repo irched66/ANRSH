@@ -152,4 +152,11 @@ assert.match(frontend, /window\.ANRSH_API_BASE_OVERRIDE/);
 assert.match(frontend, /if\(!API_BASE\)throw new Error\("staging_api_not_configured"\)/);
 assert.match(frontend, /adRevokeCard/);
 
+assert.match(frontend, /if\(el\("rp_submit"\)\)el\("rp_submit"\)\.style\.display=""/,
+  "report submission control must become available after successful D1 admin login");
+assert.match(frontend, /await loadReports\(\)/,
+  "saved reports must refresh after admin login");
+assert.match(frontend, /reportOffice\.disabled=ADMIN_ME\.role!=="national"/,
+  "regional admins must see their own bureau selected and locked in report UI");
+
 console.log("security-phase-1 contract checks: PASS");
