@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 const worker = fs.readFileSync("ANRSH-worker-counter.js", "utf8");
 const frontend = fs.readFileSync("index.html", "utf8");
+const migration = fs.readFileSync("migrations/2026-11-21-security-phase-1-proposal.sql", "utf8");
 
 const checks = [
   ["two national accounts", /NATIONAL_EMAILS\s*=\s*new Set\(\["irched2521@gmail\.com",\s*"anrsh1994@gmail\.com"\]\)/],
@@ -158,5 +159,11 @@ assert.match(frontend, /await loadReports\(\)/,
   "saved reports must refresh after admin login");
 assert.match(frontend, /reportOffice\.disabled=ADMIN_ME\.role!=="national"/,
   "regional admins must see their own bureau selected and locked in report UI");
+
+
+for (const table of ["admin_users","admin_credentials","admin_sessions","admin_otps","admin_invitations","audit"]) {
+  assert.match(migration, new RegExp("CREATE TABLE IF NOT EXISTS " + table + "\\b"),
+    "security proposal must create Worker-required table: " + table);
+}
 
 console.log("security-phase-1 contract checks: PASS");
