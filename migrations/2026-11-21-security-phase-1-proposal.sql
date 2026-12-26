@@ -2,6 +2,79 @@
 -- REVIEW ONLY. Do NOT execute against production D1 until reviewed and separately approved.
 -- No existing tables or records are altered or deleted by this migration.
 
+-- Individual administrator identity, credentials, sessions and one-time codes.
+-- These tables are required by the Worker authentication and invitation routes.
+CREATE TABLE IF NOT EXISTS admin_users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  role TEXT NOT NULL CHECK (role IN ('national', 'regional')),
+  bureau TEXT,
+  active INTEGER NOT NULL DEFAULT 0 CHECK (active IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  CHECK ((role = 'national' AND bureau IS NULL) OR (role = 'regional' AND bureau IS NOT NULL))
+);
+
+CREATE TABLE IF NOT EXISTS admin_credentials (
+  admin_id TEXT PRIMARY KEY,
+  password_hash TEXT NOT NULL,
+  password_salt TEXT NOT NULL,
+  password_changed_at INTEGER NOT NULL,
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until INTEGER,
+  FOREIGN KEY (admin_id) REFERENCES admin_users(id)
+);
+
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  id TEXT PRIMARY KEY,
+  admin_id TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at INTEGER NOT NULL,
+  revoked_at INTEGER,
+  created_at INTEGER NOT NULL,
+  last_seen_at INTEGER NOT NULL,
+  FOREIGN KEY (admin_id) REFERENCES admin_users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_admin_expiry
+  ON admin_sessions(admin_id, expires_at);
+
+CREATE TABLE IF NOT EXISTS admin_otps (
+  id TEXT PRIMARY KEY,
+  admin_id TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  purpose TEXT NOT NULL CHECK (purpose IN ('login')),
+  expires_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5),
+  used_at INTEGER,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (admin_id) REFERENCES admin_users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_admin_otps_admin_purpose_created
+  ON admin_otps(admin_id, purpose, created_at);
+
+CREATE TABLE IF NOT EXISTS admin_invitations (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL COLLATE NOCASE,
+  role TEXT NOT NULL CHECK (role = 'regional'),
+  bureau TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at INTEGER NOT NULL,
+  used_at INTEGER,
+  created_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (created_by) REFERENCES admin_users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_admin_invitations_email_expiry
+  ON admin_invitations(email, expires_at);
+
+CREATE TABLE IF NOT EXISTS audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at INTEGER NOT NULL,
+  actor TEXT NOT NULL,
+  action TEXT NOT NULL,
+  target TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_target_time ON audit(target, at);
+
 CREATE TABLE IF NOT EXISTS member_payments (
   id TEXT PRIMARY KEY,
   member_id TEXT NOT NULL,
