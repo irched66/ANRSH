@@ -1532,6 +1532,7 @@ obs.observe(document.body,{childList:true,characterData:true,subtree:true});
       (r.files||[]).forEach(function(k){var b=document.createElement("button");b.type="button";b.className="btn-card btn-flip";b.style.cssText="padding:5px;margin:2px";b.textContent="📎 "+k;b.onclick=function(){adDocs(r.id,k)};td.appendChild(b)});
        if(r.paymentId&&r.paymentStatus==="pending_review"){var pay=document.createElement("button");pay.type="button";pay.className="btn-card btn-dl";pay.style.cssText="padding:5px;margin:2px";pay.textContent="💳 تأكيد استلام "+Number(r.paymentAmount||0).toLocaleString("fr-DZ")+" دج";pay.onclick=function(){adPaymentReview(r.paymentId)};td.appendChild(pay);}
       var approve=document.createElement("button");approve.type="button";approve.className="btn-card btn-dl";approve.style.cssText="padding:5px;margin:2px";approve.textContent="✅ مصادقة وإصدار رمز";approve.onclick=function(){adApprove(r.id)};td.appendChild(approve);
+       if(r.cardActive){var revoke=document.createElement("button");revoke.type="button";revoke.className="btn-card btn-flip";revoke.style.cssText="padding:5px;margin:2px";revoke.textContent="⛔ إبطال البطاقة";revoke.onclick=function(){adRevokeCard(r.id)};td.appendChild(revoke);}
       
       tr.appendChild(td);table.appendChild(tr);
     });
@@ -1545,7 +1546,12 @@ obs.observe(document.body,{childList:true,characterData:true,subtree:true});
      try{await api("/api/admin/payments/"+encodeURIComponent(id)+"/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision:"verify"})});el("ad_out").textContent="تم تسجيل مراجعة الدفع. يمكنك الآن إصدار رمز التحقق.";await adLoad();}
      catch(e){el("ad_out").textContent="تعذرت مراجعة الدفع: "+e.message;}
    };
-   window.adApprove=async function(id){
+   window.adRevokeCard=async function(id){
+      if(!confirm("هل تريد إبطال بطاقة العضوية الحالية؟ لن يعود رمز QR صالحاً."))return;
+      try{await api("/api/admin/members/"+encodeURIComponent(id)+"/card/revoke",{method:"POST"});el("ad_out").textContent="تم إبطال البطاقة وتسجيل العملية في سجل التدقيق.";await adLoad();}
+      catch(e){el("ad_out").textContent="تعذر إبطال البطاقة: "+e.message;}
+    };
+    window.adApprove=async function(id){
      try{await api("/api/admin/requests/"+encodeURIComponent(id)+"/approve",{method:"POST"});el("ad_out").textContent="تم إرسال رمز التحقق إلى البريد الإلكتروني المسجل للمنخرط. الرمز صالح لمدة 10 دقائق ويُستخدم مرة واحدة.";await adLoad();}
      catch(e){el("ad_out").textContent="لم يتم إصدار الرمز: "+e.message;}
    };
