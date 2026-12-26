@@ -161,7 +161,7 @@ assert.match(frontend, /reportOffice\.disabled=ADMIN_ME\.role!=="national"/,
   "regional admins must see their own bureau selected and locked in report UI");
 
 
-for (const table of ["admin_users","admin_credentials","admin_sessions","admin_otps","admin_invitations","audit"]) {
+for (const table of ["admin_users","admin_credentials","admin_sessions","admin_otps","admin_invitations","audit","anrsh_regional_transfers"]) {
   assert.match(migration, new RegExp("CREATE TABLE IF NOT EXISTS " + table + "\\b"),
     "security proposal must create Worker-required table: " + table);
 }
