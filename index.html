@@ -1477,7 +1477,7 @@ obs.observe(document.body,{childList:true,characterData:true,subtree:true});
         out.textContent="أرسلنا رمز تحقق إلى بريدك الإداري.";return;
       }
       var vfy=await api("/api/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({challengeId:ADMIN_CHALLENGE,code:val("anrsh_admin_otp")})});
-      ADMIN_CHALLENGE="";ADMIN_TOKEN=vfy.token;ADMIN_ME=vfy.user;el("anrshAdminLogin").style.display="none";el("anrshAdminPanel").style.display="block";await adLoad();await loadAdminTools();
+      ADMIN_CHALLENGE="";ADMIN_TOKEN=vfy.token;ADMIN_ME=vfy.user;el("anrshAdminLogin").style.display="none";el("anrshAdminPanel").style.display="block";if(el("rp_submit"))el("rp_submit").style.display="";var reportOffice=el("rp_bureau");if(reportOffice){reportOffice.disabled=ADMIN_ME.role!=="national";if(ADMIN_ME.role==="regional")reportOffice.value=ADMIN_ME.bureau;}await adLoad();await loadAdminTools();await loadReports();
     }catch(e){out.textContent="تعذر الدخول: "+e.message;}
   };
   window.adAcceptInvite=async function(){
@@ -1516,6 +1516,7 @@ obs.observe(document.body,{childList:true,characterData:true,subtree:true});
   window.adLogout=async function(){
     try{await api("/api/auth/logout",{method:"POST"});}catch(e){}
     ADMIN_TOKEN="";ADMIN_ME=null;ADMIN_CHALLENGE="";
+    if(el("rp_submit"))el("rp_submit").style.display="none";if(el("rp_bureau"))el("rp_bureau").disabled=false;
     if(el("anrshAdminLogin"))el("anrshAdminLogin").style.display="block";
     if(el("anrshAdminPanel"))el("anrshAdminPanel").style.display="none";
   };
