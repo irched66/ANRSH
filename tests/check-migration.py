@@ -11,7 +11,7 @@ sql = Path("migrations/2026-11-21-security-phase-1-proposal.sql").read_text(enco
 db.executescript(sql)
 
 # Authentication schema must be self-contained in the proposal.
-required_tables = {"admin_users", "admin_credentials", "admin_sessions", "admin_otps", "admin_invitations", "audit"}
+required_tables = {"admin_users", "admin_credentials", "admin_sessions", "admin_otps", "admin_invitations", "audit", "anrsh_regional_transfers"}
 actual_tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 assert required_tables <= actual_tables, f"Missing auth tables: {required_tables - actual_tables}"
 
@@ -21,6 +21,8 @@ db.execute("INSERT INTO admin_sessions(id,admin_id,token_hash,expires_at,created
 db.execute("INSERT INTO admin_otps(id,admin_id,code_hash,purpose,expires_at,created_at) VALUES ('otp-test','admin-test','code-hash','login',1790001000000,1790000000000)")
 db.execute("INSERT INTO admin_invitations(id,email,role,bureau,token_hash,expires_at,created_by,created_at) VALUES ('invite-test','regional@example.invalid','regional','office-test','invite-hash',1790001000000,'admin-test',1790000000000)")
 db.execute("INSERT INTO audit(at,actor,action,target) VALUES (1790000000000,'admin@example.invalid','test','target-test')")
+db.execute("""INSERT INTO anrsh_regional_transfers(id,bureau,amount_dzd,period_start,period_end,transfer_date,bank_reference,created_at,created_by)
+VALUES ('transfer-test','bureau-test',400,'2026-01-01','2026-03-31','2026-04-01','bank-ref-test',1790000000000,'admin-test')""")
 
 db.execute("INSERT INTO members(id) VALUES ('member-test')")
 db.execute("""INSERT INTO member_payments
@@ -45,4 +47,4 @@ try:
 except sqlite3.IntegrityError:
     pass
 assert db.execute("PRAGMA foreign_key_check").fetchall() == []
-print("D1 proposal migration passed auth schema, FK, payment allocation, card, report, notification and wilaya uniqueness checks.")
+print("D1 proposal migration passed auth and transfer schema, FK, payment allocation, card, report, notification and wilaya uniqueness checks.")
