@@ -16,7 +16,18 @@ const files = [
   "tests/document-audit-fail-closed-contract.mjs",
   "tests/document-upload-hardening-contract.mjs",
   "tests/document-download-authorization-contract.mjs",
-  "tests/auth-hardening-regression.mjs"
+  "tests/auth-hardening-regression.mjs",
+  "tests/document-audit-fail-closed-contract.mjs",
+  "tests/document-upload-hardening-contract.mjs",
+  "tests/document-download-authorization-contract.mjs",
+  "tests/documents-payment-card-report-contract.mjs",
+  "tests/invitation-token-safety-contract.mjs",
+  "tests/national-account-identity-contract.mjs",
+  "tests/duplicate-wilaya-isolation-contract.mjs",
+  "tests/wilaya-assignment-guard-contract.mjs",
+  "tests/security-phase-1-contract.mjs",
+  "tests/security-phase-1-static.mjs",
+  "tests/security-phase-1-boundary.mjs"
 ];
 
 for (const file of files) {
