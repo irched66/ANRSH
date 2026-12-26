@@ -2,6 +2,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const worker = fs.readFileSync("ANRSH-worker-counter.js", "utf8");
+const frontend = fs.readFileSync("index.html", "utf8");
 
 const checks = [
   ["two national accounts", /NATIONAL_EMAILS\s*=\s*new Set\(\["irched2521@gmail\.com",\s*"anrsh1994@gmail\.com"\]\)/],
@@ -144,5 +145,11 @@ assert.match(cardRevokeHandler, /membership_card_revoked/);
 assert.match(cardRevokeHandler, /WHERE changes\(\)>0/);
 assert.match(worker, /\/api\/admin\/members\/\(\[\^\/\]\+\)\/card\/revoke/);
 assert.match(worker, /active_card_count/);
+
+assert.doesNotMatch(frontend, /https:\/\/anrsh-ap-dev\.irched2521\.workers\.dev/,
+  "development frontend must not hardcode the Worker that is bound to the live D1 database");
+assert.match(frontend, /window\.ANRSH_API_BASE_OVERRIDE/);
+assert.match(frontend, /if\(!API_BASE\)throw new Error\("staging_api_not_configured"\)/);
+assert.match(frontend, /adRevokeCard/);
 
 console.log("security-phase-1 contract checks: PASS");
