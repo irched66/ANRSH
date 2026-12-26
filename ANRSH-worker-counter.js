@@ -547,7 +547,7 @@ async function handlePrintCheck(url, env) {
       SELECT m.status FROM members m WHERE m.ref=? AND m.status='unlocked'
       AND EXISTS (SELECT 1 FROM member_payments p WHERE p.member_id=m.id
         AND p.membership_year=CAST(strftime('%Y','now') AS INTEGER)
-        AND p.status='verified' AND p.amount_dzd>0)
+        AND p.status='verified' AND p.amount_dzd=500)
     `).bind(body.ref).first();
     if(!row) return json({ok:false,error:"membership_inactive"},403);
     return json({ok:true});
@@ -1242,7 +1242,7 @@ async function generateRenewalReminders(env,nowDate=new Date()) {
     SELECT m.id,m.ref,m.name,m.profile,m.bureau
     FROM members m WHERE m.status='unlocked' AND EXISTS (
       SELECT 1 FROM member_payments p WHERE p.member_id=m.id
-        AND p.membership_year=? AND p.status='verified' AND p.amount_dzd>0
+        AND p.membership_year=? AND p.status='verified' AND p.amount_dzd=500
     )
   `).bind(nextYear-1).all();
   let sentCount=0;
