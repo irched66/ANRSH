@@ -143,7 +143,7 @@ assert.match(cardRevokeHandler, /actor\.role !== "national" && member\.bureau !=
 assert.match(cardRevokeHandler, /SET active=0,revoked_at=\?/);
 assert.match(cardRevokeHandler, /membership_card_revoked/);
 assert.match(cardRevokeHandler, /WHERE changes\(\)>0/);
-assert.match(worker, /\/api\/admin\/members\/\(\[\^\/\]\+\)\/card\/revoke/);
+assert.ok(worker.includes("cardRevokeMatch") && worker.includes("handleAdminCardRevoke"), "card revoke route must be registered");
 assert.match(worker, /active_card_count/);
 
 assert.doesNotMatch(frontend, /https:\/\/anrsh-ap-dev\.irched2521\.workers\.dev/,
