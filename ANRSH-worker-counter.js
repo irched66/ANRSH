@@ -208,7 +208,11 @@ async function checkPrintToken(token, env) {
     const expected = b64url(await hmac(parts[0], env.CARD_SIGNING_SECRET));
     if (!safeEqual(parts[1], expected)) return false;
     const payload = JSON.parse(new TextDecoder().decode(fromB64url(parts[0])));
-    return !!payload.ref && Number(payload.exp) >= Math.floor(Date.now() / 1000);
+    const now = Math.floor(Date.now() / 1000);
+    const expiresAt = Number(payload.exp);
+    return typeof payload.ref === "string" && validRef(payload.ref) &&
+      Number.isSafeInteger(expiresAt) && expiresAt >= now &&
+      expiresAt <= now + PRINT_TTL_SECONDS;
   } catch { return false; }
 }
 
