@@ -82,7 +82,7 @@ function sourceBlock(startMarker, endMarker, label) {
 
 const deleteHandler = sourceBlock(
   "async function handleAdminDelete(",
-  "\n\n// ===== ANRSH individual administrator authentication",
+  "\n\nasync function handleAdminCardRevoke(",
   "member deletion handler"
 );
 assert.match(deleteHandler, /deletion_disabled_retention_policy/);
