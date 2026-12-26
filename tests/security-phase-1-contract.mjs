@@ -132,4 +132,17 @@ assert.match(cardVerifyHandler, /p\.amount_dzd=500/);
 assert.match(worker, /p\.status='verified' AND p\.amount_dzd=500/,
   "member OTP verification must require the exact verified 500 DZD fee");
 
+const cardRevokeHandler = sourceBlock(
+  "async function handleAdminCardRevoke(",
+  "\n\n// ===== ANRSH individual administrator authentication",
+  "membership card revocation handler"
+);
+assert.match(cardRevokeHandler, /requireAdmin\(request, env\)/);
+assert.match(cardRevokeHandler, /actor\.role !== "national" && member\.bureau !== actor\.bureau/);
+assert.match(cardRevokeHandler, /SET active=0,revoked_at=\?/);
+assert.match(cardRevokeHandler, /membership_card_revoked/);
+assert.match(cardRevokeHandler, /WHERE changes\(\)>0/);
+assert.match(worker, /\/api\/admin\/members\/\(\[\^\/\]\+\)\/card\/revoke/);
+assert.match(worker, /active_card_count/);
+
 console.log("security-phase-1 contract checks: PASS");
