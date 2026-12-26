@@ -29,4 +29,15 @@ assert.match(worker, /status:"pending_national_approval"/, "regional invitation 
 assert.match(worker, /UPDATE admin_sessions SET revoked_at=/, "logout must revoke the current session");
 assert.match(worker, /expires_at > \?/, "session expiry must be enforced by the database query");
 
+const printTokenStart = worker.indexOf("async function checkPrintToken(");
+const printTokenEnd = worker.indexOf("\\nfunction algerianE164(", printTokenStart);
+assert.ok(printTokenStart >= 0 && printTokenEnd > printTokenStart, "print-token verifier boundaries missing");
+const printTokenVerifier = worker.slice(printTokenStart, printTokenEnd);
+assert.match(printTokenVerifier, /typeof payload\\.ref === "string" && validRef\\(payload\\.ref\\)/,
+  "print token must contain a valid member reference");
+assert.match(printTokenVerifier, /Number\\.isSafeInteger\\(expiresAt\\)/,
+  "print-token expiry must be an integer timestamp");
+assert.match(printTokenVerifier, /expiresAt <= now \\+ PRINT_TTL_SECONDS/,
+  "print-token expiry must not exceed the configured maximum lifetime");
+
 console.log("auth hardening regression checks: PASS");
