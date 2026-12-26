@@ -10,7 +10,7 @@ WHERE type IN ('table','index')
     'anrsh_platform_settings','wilayas','regional_offices','members',
     'member_payments','payment_allocations','anrsh_regional_transfers',
     'office_wilayas','notification_log','admin_users','admin_credentials',
-    'admin_otps'
+    'admin_otps','admin_sessions','admin_invitations','audit'
   )
 ORDER BY type, name;
 
