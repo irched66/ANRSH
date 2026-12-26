@@ -3,25 +3,28 @@
 تاريخ المراجعة: 2026-12-26
 المستودع: `irched66/ANRSH`
 فرع التطوير الوحيد: `security-phase-1`
-آخر commit موثق لهذا التقرير: `a19415d2be68c8a5677d3b813820ced7e0ca1fad`
+آخر commit موثق لهذا التقرير: `c87402611650cbfb690c53e030608c218f54e661`
 
 ## التغيير المنفذ في هذه المراجعة
 
+- اكتشاف وإصلاح نقص في ملف migration: كان Worker يستخدم جداول `admin_users`, `admin_credentials`, `admin_sessions`, `admin_otps`, `admin_invitations`, و`audit` دون أن ينشئها ملف الاقتراح. أضيفت الجداول والفهارس والقيود اللازمة إلى migration المقترح، دون تنفيذها على D1.
+- توسيع فحص SQLite ليختبر إنشاء جداول المصادقة والعلاقات وإدخال سجلات اختبارية، وتوسيع عقد الحماية للتأكد من وجود الجداول في الاقتراح.
+- تحديث استعلامات التحقق للقراءة فقط لتشمل جداول المصادقة والدعوات والتدقيق.
 - توسيع `tests/run-static-contracts.mjs` ليشغّل عقود الحماية التي كانت موجودة في المستودع لكنها غير مدرجة في مجموعة الاختبارات الموحّدة.
 - أضيفت تغطية موحّدة لعقود: تدقيق تنزيل الوثائق وإغلاق الوصول عند فشل التدقيق، تشديد رفع الملفات، صلاحيات تنزيل الوثائق، الدفع والبطاقات والتقارير، سرية رموز الدعوات، هوية الحسابين الوطنيين، منع تكرار الولايات، حراسة إسناد الولايات، وعقود الحماية العامة والحدود.
 - SHA ملف الاختبار بعد التعديل: `47084efa9ff1e4ba1171e4b3f5e6bcde8e2bd296`.
 - Commit التعديل: `a19415d2be68c8a5677d3b813820ced7e0ca1fad`.
 
-## نتائج GitHub Actions على commit أعلاه
+## نتائج GitHub Actions على أحدث commit `c87402611650cbfb690c53e030608c218f54e661`
 
 | Workflow | Run | النتيجة |
 |---|---:|---|
-| security-phase-1-contract | 51941149478 | PASS |
-| Security Phase 1 Boundary Checks | 51941149569 | PASS |
-| ANRSH security phase 1 checks | 51941149489 | PASS |
-| security-phase-1 static checks | 51941149475 | PASS |
+| security-phase-1-contract | 51941855140 | PASS |
+| Security Phase 1 Boundary Checks | 51941855153 | PASS |
+| ANRSH security phase 1 checks | 51941855123 | PASS |
+| security-phase-1 static checks | 51941855139 | PASS |
 
-- نجح workflow الأساسي في فحص صياغة Worker وJavaScript المضمن، مجموعة static contracts الموسعة، وفحص SQLite لملف migration proposal.
+- نجح workflow الأساسي في فحص صياغة Worker وJavaScript المضمن، مجموعة static contracts الموسعة، وفحص SQLite لملف migration proposal بما في ذلك جداول المصادقة الجديدة.
 - نجحت اختبارات العقود والحدود والفحوص الساكنة المنفصلة على نفس commit.
 - هذه نتائج CI فعلية من GitHub Actions وليست ادعاء باختبار Cloudflare حي.
 
