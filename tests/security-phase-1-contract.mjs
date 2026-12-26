@@ -46,8 +46,12 @@ assert.ok(paymentHandlerStart >= 0 && paymentHandlerEnd > paymentHandlerStart,
 const paymentHandler = worker.slice(paymentHandlerStart, paymentHandlerEnd);
 assert.match(paymentHandler, /Number\(payment\.amount_dzd\)/,
   "payment amount must be normalized before allocation");
-assert.match(paymentHandler, /Number\.isSafeInteger\(grossAmount\)[\s\S]*?grossAmount < 1[\s\S]*?grossAmount > MAX_MEMBERSHIP_FEE_DZD/,
-  "verified payment must reject invalid or out-of-range amounts");
+assert.match(paymentHandler, /decision === "verified" && grossAmount !== 500/,
+  "verified payment must enforce the fixed 500 DZD membership fee");
+assert.match(worker, /if \(amount !== 500\) throw new Error\("membership_settings_unavailable"\)/,
+  "public membership fee configuration must reject values other than 500 DZD");
+assert.match(worker, /function authAcceptInvitation\([\s\S]*?!strongAdminPassword\(password\)/,
+  "regional invitation acceptance must enforce the same strong password policy as national accounts");
 assert.match(paymentHandler, /const nationalShare = Math\.floor\(grossAmount \* 0\.20\);/,
   "national allocation must be exactly 20 percent rounded down to whole DZD");
 assert.match(paymentHandler, /const regionalShare = grossAmount - nationalShare;/,
@@ -123,5 +127,9 @@ assert.match(printCheckHandler, /checkPrintToken\(token, env\)/);
 assert.match(printCheckHandler, /status='unlocked'/);
 assert.match(printCheckHandler, /p\.status='verified'/);
 assert.match(printCheckHandler, /membership_year=CAST\(strftime/);
+assert.match(printCheckHandler, /p\.amount_dzd=500/);
+assert.match(cardVerifyHandler, /p\.amount_dzd=500/);
+assert.match(worker, /p\.status='verified' AND p\.amount_dzd=500/,
+  "member OTP verification must require the exact verified 500 DZD fee");
 
 console.log("security-phase-1 contract checks: PASS");
