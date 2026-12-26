@@ -145,7 +145,7 @@ function validRef(v) {
 async function currentMembershipFee(env) {
   const row = await env.DB.prepare("SELECT fee_dzd FROM anrsh_platform_settings WHERE id = 1").first();
   const amount = Number(row && row.fee_dzd);
-  if (!Number.isSafeInteger(amount) || amount < 1 || amount > MAX_MEMBERSHIP_FEE_DZD) throw new Error("membership_settings_unavailable");
+  if (amount !== 500) throw new Error("membership_settings_unavailable");
   return amount;
 }
 async function handleMembershipFee(env) {
@@ -480,7 +480,7 @@ async function handleVerify(ref, request, env) {
     WHERE m.ref=? AND EXISTS (
       SELECT 1 FROM member_payments p WHERE p.member_id=m.id
         AND p.membership_year=CAST(strftime('%Y','now') AS INTEGER)
-        AND p.status='verified' AND p.amount_dzd>0
+        AND p.status='verified' AND p.amount_dzd=500
     )
   `).bind(ref).first();
   if (!row || !row.otp_hash || !row.otp_exp) return json({ error: "code_not_issued" }, 400);
@@ -531,7 +531,7 @@ async function handleCardVerify(url,env) {
     JOIN members m ON m.id=c.member_id
     JOIN member_payments p ON p.member_id=m.id
     WHERE c.token_hash=? AND c.active=1 AND c.revoked_at IS NULL
-      AND m.status='unlocked' AND p.status='verified' AND p.amount_dzd>0
+      AND m.status='unlocked' AND p.status='verified' AND p.amount_dzd=500
       AND p.membership_year=CAST(strftime('%Y','now') AS INTEGER)
     ORDER BY p.created_at DESC LIMIT 1
   `).bind(hash).first();
@@ -632,8 +632,7 @@ async function handleAdminApprove(id, request, env) {
     return json({ error: "member_not_awaiting_confirmation" }, 409);
   }
   const profile = parseJson(row.profile, {});
-  const expectedFee = Number.isSafeInteger(Number(profile.membership_fee_dzd)) && Number(profile.membership_fee_dzd) > 0
-    ? Number(profile.membership_fee_dzd) : 500;
+  const expectedFee = 500;
   const payment = await env.DB.prepare(
     "SELECT id,status,amount_dzd FROM member_payments WHERE member_id=? AND membership_year=? ORDER BY created_at DESC LIMIT 1"
   ).bind(id,new Date().getFullYear()).first();
@@ -710,7 +709,7 @@ async function handleAdminPaymentReview(id, request, env) {
   if (actor.role !== "national" && payment.bureau !== actor.bureau) return json({error:"forbidden"},403);
   if (payment.status !== "pending_review") return json({error:"payment_not_pending"},409);
   const grossAmount = Number(payment.amount_dzd);
-  if (decision === "verified" && (!Number.isSafeInteger(grossAmount) || grossAmount < 1 || grossAmount > MAX_MEMBERSHIP_FEE_DZD)) return json({error:"invalid_payment_amount"},409);
+  if (decision === "verified" && grossAmount !== 500) return json({error:"invalid_payment_amount"},409);
   const nationalShare = Math.floor(grossAmount * 0.20);
   const regionalShare = grossAmount - nationalShare;
   const now=Date.now();
@@ -936,7 +935,7 @@ async function authCreateInvitation(request,env) {
 async function authAcceptInvitation(request,env) {
   const body=await request.json().catch(()=>({}));
   const token=String(body.token||""), password=String(body.password||"");
-  if(!/^[a-f0-9]{64}$/i.test(token)||password.length<14||password.length>128) return json({error:"invalid_invitation_or_password"},400);
+  if(!/^[a-f0-9]{64}$/i.test(token)||!strongAdminPassword(password)) return json({error:"invalid_invitation_or_password"},400);
   const tokenHash=await sha256(token);
   const invite=await env.DB.prepare("SELECT id,email,role,bureau,expires_at,used_at FROM admin_invitations WHERE token_hash=?").bind(tokenHash).first();
   if(!invite||invite.role!=="regional"||!invite.bureau||invite.used_at||Number(invite.expires_at)<Date.now()) return json({error:"invitation_expired_or_used"},410);
