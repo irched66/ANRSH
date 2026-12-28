@@ -17,6 +17,7 @@ const files = [
   "tests/document-upload-hardening-contract.mjs",
   "tests/document-download-authorization-contract.mjs",
   "tests/auth-hardening-regression.mjs",
+  "tests/auth-contract-tests.mjs",
   "tests/admin-otp-session-contract.mjs",
   "tests/security-phase-1-contract.mjs",
   "tests/security-phase-1-static.mjs",
