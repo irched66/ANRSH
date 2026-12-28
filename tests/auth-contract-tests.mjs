@@ -9,9 +9,9 @@ function pass(name, condition) {
   console.log("PASS", name);
 }
 
-const normalized = worker.replace(/^export default\s+/, "return ");
-new Function(normalized);
-pass("worker syntax parses in Node-compatible wrapper", true);
+// Worker syntax is checked independently by tests/check-javascript.mjs.
+// Keep this file focused on authentication invariants rather than evaluating
+// an ES module containing a trailing export default inside new Function().
 
 pass("both national emails are allowlisted",
   worker.includes('"irched2521@gmail.com"') &&
