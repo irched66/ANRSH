@@ -1006,7 +1006,7 @@ async function authActivateOfficer(request,env,id) {
   let results;
   try {
     results=await env.DB.batch([
-      env.DB.prepare("UPDATE admin_users SET active=1 WHERE id=? AND role='regional' AND active=0").bind(id),
+      env.DB.prepare("UPDATE admin_users SET active=1 WHERE id=? AND role='regional' AND active=0 AND EXISTS (SELECT 1 FROM regional_offices o WHERE o.bureau=admin_users.bureau AND o.active=1)").bind(id),
       env.DB.prepare("INSERT INTO audit (at,actor,action,target) SELECT ?,?,?,? WHERE changes()=1").bind(now,actor.email,"regional_account_activated",id)
     ]);
   } catch(e) { return json({error:"regional_account_activation_failed"},500); }
